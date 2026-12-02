@@ -123,6 +123,12 @@ export const TEXTE: Record<string, [de: string, en: string]> = {
   popupProtokollExport: ['Als CSV exportieren', 'Export as CSV'],
   popupProtokollLeeren: ['Protokoll leeren', 'Clear log'],
   popupProtokollLeerenFrage: ['Protokoll wirklich leeren?', 'Really clear the log?'],
+  werbungTitel: ['Privacy Shield für Ihr Team', 'Privacy Shield for your team'],
+  werbungText: ['Certuran passt Privacy Shield an Ihr Unternehmen an: zentrale Listen, Ihre Plattformen und Betrieb auf Ihrem eigenen Server.', 'Certuran adapts Privacy Shield to your organisation: central lists, your platforms and operation on your own server.'],
+  werbungLink: ['Mehr erfahren', 'Find out more'],
+  fussAnleitung: ['Anleitung', 'Guide'],
+  fussHilfe: ['Hilfe und Kontakt', 'Help and contact'],
+  fussDatenschutz: ['Datenschutz', 'Privacy policy'],
   // Werkstatt
   werkTitel: ['Dokument-Werkstatt', 'Document workshop'],
   werkAblage: ['Datei hierher ziehen oder auswählen', 'Drop a file here or choose one'],

@@ -32,3 +32,9 @@ button { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 8px; 
 button.haupt { background: var(--phos); border-color: var(--phos); color: #fff; font-weight: 600; }
 button:disabled { opacity: .5; cursor: default; }
 button:focus-visible, mark:focus-visible { outline: 2px solid var(--phos); outline-offset: 2px; }
+
+/* Hinweis auf das Unternehmensangebot (A4): dezent, klar als Angebot von Certuran erkennbar */
+.werbung { border: 1px solid var(--line); border-left: 3px solid var(--phos); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.werbung strong { color: var(--phos); font-size: 13px; }
+.werbung p { margin: 0; font-size: 12.5px; }
+.werbung a, .links a { color: var(--phos); font-size: 12.5px; }
