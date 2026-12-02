@@ -7,6 +7,7 @@
  * Oberfläche auf der Seite (Shadow DOM): Hinweis-Leiste, Nachfrage-Dialog, Warnbanner.
  * Farben/Schrift nach dem Certuran-Design (Akzent #1A4F8A, Space Grotesk), hell/dunkel nach ChatGPT-Theme.
  */
+import { sende } from './laufzeit.js';
 import { t } from '../gemeinsam/i18n.js';
 import type { AnHintergrund } from '../gemeinsam/nachrichten.js';
 
@@ -80,7 +81,7 @@ export class Oberflaeche {
   /** Schriften kommen aus dem Service Worker (keine für Webseiten freigegebenen Dateien nötig). */
   private async schriften(): Promise<void> {
     try {
-      const s = await chrome.runtime.sendMessage({ typ: 'schriften' } satisfies AnHintergrund) as Record<string, string>;
+      const s = await sende<Record<string, string>>({ typ: 'schriften' } satisfies AnHintergrund);
       const bin = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer;
       const faces = [new FontFace('CPS Space Grotesk', bin(s['SpaceGrotesk-400-latin']!), { weight: '400' }), new FontFace('CPS Space Grotesk', bin(s['SpaceGrotesk-600-latin']!), { weight: '600' })];
       for (const f of faces) { await f.load(); document.fonts.add(f); }

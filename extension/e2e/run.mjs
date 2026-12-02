@@ -173,6 +173,22 @@ for (const [label, klick, erwartet] of [['Abbrechen', 'nein', 0], ['Trotzdem sen
 }
 
 pruefe('Netzwerk: keine Anfrage an fremde Adressen', fremd.length === 0, fremd.slice(0, 5).join(' '));
+
+// Erweiterung wird aktualisiert/neu geladen, während der Tab offen bleibt („Extension context invalidated“).
+// Dass Neuladen der Seite den Schutz wiederherstellt, ist im echten Chrome geprüft: Playwright lädt eine per
+// Kommandozeile geladene Erweiterung nach runtime.reload() nicht wieder. Darum steht dieser Block am Ende.
+{
+  const p = await neueSeite('/c/update-1');
+  const fehler = []; p.on('pageerror', (e) => fehler.push(e.message));
+  await sw.evaluate(() => setTimeout(() => chrome.runtime.reload(), 50)).catch(() => {});
+  await p.waitForTimeout(1500);
+  await einfuegen(p, 'Bitte Markus Weber zurückrufen.');
+  const ed = await editorText(p);
+  pruefe('Nach Update im alten Tab: kein ungeprüftes Einfügen (sicher geschlossen)', !ed.includes('Markus'), ed);
+  pruefe('Nach Update im alten Tab: Hinweis „Seite neu laden“', /neu|reload/i.test(await hinweis(p)), await hinweis(p));
+  await p.waitForTimeout(1200); // Takte (URL-Prüfung, Banner) laufen weiter
+  pruefe('Nach Update im alten Tab: keine Fehler der Erweiterung', fehler.length === 0, fehler.join(' | '));
+}
 const fehl = ergebnisse.filter((e) => !e.ok);
 console.log(`\n${ergebnisse.length - fehl.length}/${ergebnisse.length} Prüfungen bestanden`);
 await ctx.close();

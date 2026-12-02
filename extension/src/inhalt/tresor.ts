@@ -17,7 +17,7 @@ import { chatIdAus } from '../gemeinsam/seiten.js';
 const VORLAEUFIG = `neu-${crypto.randomUUID()}`;
 const chatAusUrl = (url: string): string => { const id = chatIdAus(url); return id ? `${location.host}:${id}` : VORLAEUFIG; };
 const istVorlaeufig = (k: string) => k.startsWith('neu-') || /:local-/.test(decodeURIComponent(k));
-const sende = <T>(m: AnHintergrund) => chrome.runtime.sendMessage(m) as Promise<T>;
+import { lebt, sende } from './laufzeit.js';
 
 export class TresorVerwaltung {
   chat = chatAusUrl(location.href);
@@ -30,8 +30,8 @@ export class TresorVerwaltung {
 
   async start(): Promise<void> {
     await this.neuLaden();
-    setInterval(() => void this.pruefeUrl(), 400); // Single-Page-App: URL-Wechsel ohne Neuladen
-    addEventListener('popstate', () => void this.pruefeUrl());
+    const takt = setInterval(() => { if (!lebt()) { clearInterval(takt); return; } void this.pruefeUrl().catch(() => {}); }, 400); // Single-Page-App: URL-Wechsel ohne Neuladen
+    addEventListener('popstate', () => void this.pruefeUrl().catch(() => {}));
   }
 
   get vorlaeufig(): boolean { return istVorlaeufig(this.chat); }
@@ -49,7 +49,7 @@ export class TresorVerwaltung {
   geaendert(): void {
     clearTimeout(this.speichernGeplant);
     const chat = this.chat, t = this.tresor;
-    this.speichernGeplant = setTimeout(() => void sende({ typ: 'tresorSpeichern', chat, tresor: t }), 150) as unknown as number;
+    this.speichernGeplant = setTimeout(() => void sende({ typ: 'tresorSpeichern', chat, tresor: t }).catch(() => {}), 150) as unknown as number;
     this.beiAenderung();
   }
 

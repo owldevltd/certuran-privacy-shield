@@ -18,6 +18,7 @@ const FORMAT_NAME: Record<string, string> = { text: t('formatText'), eml: t('for
 import { b64, type AnHintergrund, type DokumentAntwort, type FindeAntwort, type ProtokollMeldung } from '../gemeinsam/nachrichten.js';
 import type { Einstellungen } from '../gemeinsam/einstellungen.js';
 import type { TresorVerwaltung } from './tresor.js';
+import { lebt, sende } from './laufzeit.js';
 import type { Oberflaeche } from './ui.js';
 
 export class Einfuegen {
@@ -70,7 +71,7 @@ export class Einfuegen {
   }
 
   private async finde(text: string): Promise<Hit[]> {
-    const r = await chrome.runtime.sendMessage({ typ: 'finde', text } satisfies AnHintergrund) as FindeAntwort;
+    const r = await sende<FindeAntwort>({ typ: 'finde', text } satisfies AnHintergrund);
     return r.funde;
   }
 
@@ -80,11 +81,13 @@ export class Einfuegen {
     if (!funde.length) return;
     const arten: Record<string, number> = {};
     for (const h of funde) { const a = h.art === 'VORNAME' && /^\p{Lu}$/u.test(h.value) ? 'INITIALE' : h.art; arten[a] = (arten[a] ?? 0) + 1; }
-    void chrome.runtime.sendMessage({ typ: 'protokoll', eintrag: { aktion, arten, format } } satisfies AnHintergrund).catch(() => {});
+    void sende({ typ: 'protokoll', eintrag: { aktion, arten, format } } satisfies AnHintergrund).catch(() => {});
   }
 
   private async textEinfuegen(ziel: HTMLElement, text: string, bereich?: Range): Promise<void> {
-    const funde = await this.finde(text);
+    let funde: Hit[];
+    // Sicher schließen: ohne Erkennung wird nichts ungeprüft eingefügt
+    try { funde = await this.finde(text); } catch { this.ohneVerbindung(); return; }
     if (bereich) {
       // Die Markierung kann während der (asynchronen) Erkennung verloren gehen → wiederherstellen, Editor einen Takt geben
       ziel.focus();
@@ -110,12 +113,18 @@ export class Einfuegen {
     if (ok) document.execCommand('undo');
   }
 
+  /** Erweiterung wurde aktualisiert oder neu geladen: dieser Tab ist ohne Schutz, bis er neu geladen wird. */
+  private ohneVerbindung(): void {
+    this.ui.hinweis(t('ohneVerbindung'), [], 15000);
+  }
+
   // ------------------------------------------------------------------ Einfügen
   private beimEinfuegen(e: ClipboardEvent): void {
     if (this.eigeneEreignisse.has(e) || !this.einst().aktiv || !e.clipboardData) return;
     // Ziel ist das Eingabefeld, in das tatsächlich eingefügt wird (Startseite und Chat haben teils verschiedene Editoren)
     const ziel = this.editorVon(e.composedPath()[0] ?? e.target);
     if (!ziel) return;
+    if (!lebt()) { e.preventDefault(); e.stopImmediatePropagation(); this.ohneVerbindung(); return; } // sicher schließen
     const dateien = [...e.clipboardData.files];
     if (dateien.length) {
       if (dateien.every((f) => this.istEigene(f))) return; // von ChatGPT weitergeleitete eigene Übergabe
@@ -140,6 +149,7 @@ export class Einfuegen {
     if (!ziel) return;
     e.preventDefault(); e.stopImmediatePropagation();
     this.dropOverlaySchliessen(dateien);
+    if (!lebt()) { this.ohneVerbindung(); return; } // sicher schließen
     if (dateien.length) void this.dateienBehandeln(ziel, dateien); else void this.textEinfuegen(ziel, text);
   }
 
@@ -181,7 +191,8 @@ export class Einfuegen {
     for (const f of dateien) {
       if (f.type.startsWith('image/') || !pruefbar(f.name, f.type) || f.size > MAX_BYTES) { ungeprueft.push(f); continue; }
       this.ui.hinweis(t('dateiWirdGeprueft', f.name), [], 20000);
-      const r = await chrome.runtime.sendMessage({ typ: 'dokument', name: f.name, mime: f.type, b64: b64(await f.arrayBuffer()) } satisfies AnHintergrund) as DokumentAntwort;
+      let r: DokumentAntwort;
+      try { r = await sende<DokumentAntwort>({ typ: 'dokument', name: f.name, mime: f.type, b64: b64(await f.arrayBuffer()) } satisfies AnHintergrund); } catch { this.ohneVerbindung(); return; }
       if (!r?.markdown || r.ohneText || r.fehler) { ungeprueft.push(f); continue; }
       const { datei, anzahl } = this.dokumentDatei(r.markdown, r.funde ?? [], 'dokument', r.format);
       raus.push(datei);

@@ -31,6 +31,7 @@ export const TEXTE: Record<string, [de: string, en: string]> = {
   // Hinweise / Dialoge auf der Seite
   stellenEine: ['1 Stelle pseudonymisiert', '1 item pseudonymised'],
   stellenViele: ['$1 Stellen pseudonymisiert', '$1 items pseudonymised'],
+  ohneVerbindung: ['Privacy Shield wurde aktualisiert. Bitte laden Sie diese Seite neu, damit der Schutz wieder greift. Ihr Text wurde nicht eingefügt.', 'Privacy Shield has been updated. Please reload this page so that protection works again. Your text was not inserted.'],
   rueckgaengig: ['Rückgängig', 'Undo'],
   originalEinfuegen: ['Original einfügen', 'Insert original'],
   keinEingabefeld: ['Privacy Shield hat kein Eingabefeld gefunden.', 'Privacy Shield could not find an input field.'],
@@ -126,6 +127,9 @@ export const TEXTE: Record<string, [de: string, en: string]> = {
   werbungTitel: ['Privacy Shield für Ihr Team', 'Privacy Shield for your team'],
   werbungText: ['Certuran passt Privacy Shield an Ihr Unternehmen an: zentrale Listen, Ihre Plattformen und Betrieb auf Ihrem eigenen Server.', 'Certuran adapts Privacy Shield to your organisation: central lists, your platforms and operation on your own server.'],
   werbungLink: ['Mehr erfahren', 'Find out more'],
+  urlSeite: ['https://certuran.de/privacy-shield/', 'https://certuran.eu/privacy-shield/'],
+  urlUnternehmen: ['https://certuran.de/privacy-shield/#unternehmen', 'https://certuran.eu/privacy-shield/#business'],
+  urlDatenschutz: ['https://certuran.de/privacy-shield/datenschutz/', 'https://certuran.eu/privacy-shield/privacy'],
   fussAnleitung: ['Anleitung', 'Guide'],
   fussHilfe: ['Hilfe und Kontakt', 'Help and contact'],
   fussDatenschutz: ['Datenschutz', 'Privacy policy'],

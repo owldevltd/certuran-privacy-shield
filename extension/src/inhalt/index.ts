@@ -11,6 +11,7 @@ import { ladeEinstellungen, STANDARD, type Einstellungen } from '../gemeinsam/ei
 import { pseudonymisiere } from '@certuran/privacy-shield-core';
 import type { AnHintergrund, AnInhalt, StatusAntwort } from '../gemeinsam/nachrichten.js';
 import { Einfuegen } from './einfuegen.js';
+import { sende } from './laufzeit.js';
 import { Rueckweg } from './rueckweg.js';
 import { TresorVerwaltung } from './tresor.js';
 import { Oberflaeche } from './ui.js';
@@ -32,11 +33,11 @@ chrome.runtime.onMessage.addListener((m: AnInhalt, _s, antworte) => {
     antworte(n);
   }
   else if (m.typ === 'status') antworte({ chat: tv.chat, zuordnungen: tv.anzahl, vorlaeufig: tv.vorlaeufig, modus: tv.modus, gesperrt: tv.gesperrt } satisfies StatusAntwort);
-  else if (m.typ === 'tresorNeuLaden') void tv.neuLaden();
+  else if (m.typ === 'tresorNeuLaden') void tv.neuLaden().catch(() => {});
   else if (m.typ === 'dokumentEinfuegen') void einfuegen.dokumentEinfuegen(m.markdown, m.funde);
   else if (m.typ === 'pseudonymisiere') { const r = pseudonymisiere(m.text, m.funde, tv.tresor); tv.geaendert(); antworte(r.text); }
   else if (m.typ === 'tresorLeeren') void tv.leeren().then(() => { ui.hinweis(t('zuordnungenGeloescht')); antworte(true); });
-  else if (m.typ === 'einstellungenGeaendert') void ladeEinstellungen().then((e) => { einst = e; void tv.neuLaden(); });
+  else if (m.typ === 'einstellungenGeaendert') void ladeEinstellungen().then((e) => { einst = e; void tv.neuLaden(); }).catch(() => {});
   return m.typ === 'status' || m.typ === 'platzhalterErsetzen' || m.typ === 'tresorLeeren' || m.typ === 'pseudonymisiere';
 });
 
@@ -54,7 +55,7 @@ async function start(): Promise<void> {
   };
   tv.beiAenderung();
   // Diesen Chat als „zuletzt genutzt“ melden — Quelle für „Platzhalter ersetzen“ auf anderen Seiten (z. B. Gmail)
-  const aktiv = () => { if (tv.anzahl && document.visibilityState === 'visible') void chrome.runtime.sendMessage({ typ: 'chatAktiv', chat: tv.chat } satisfies AnHintergrund).catch(() => {}); };
+  const aktiv = () => { if (tv.anzahl && document.visibilityState === 'visible') void sende({ typ: 'chatAktiv', chat: tv.chat } satisfies AnHintergrund).catch(() => {}); };
   addEventListener('focus', aktiv);
   document.addEventListener('visibilitychange', aktiv);
   aktiv();
