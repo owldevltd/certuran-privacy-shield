@@ -1,0 +1,13 @@
+# Abhängigkeiten und Build-Ergebnisse
+node_modules/
+dist/
+dist-e2e/
+paket/
+# Sicherheitsnetz: Erkennungsmodelle und Lernmaterial gehören NIE in dieses Repository
+modell/
+*.bin
+*.jsonl
+*.onnx
+*.safetensors
+sprache.js
+.sprache-pfad
