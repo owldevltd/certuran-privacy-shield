@@ -1,0 +1,34 @@
+/*
+ * Certuran — proprietary software. Part of the Certuran product.
+ * Copyright (c) 2026 OwlDev Limited (Cyprus). All rights reserved.
+ * Contact: hello@owldev.limited · Licensed under PolyForm Internal Use 1.0.0 or PolyForm Strict 1.0.0 (see LICENSE).
+ * NO WARRANTY; any warranty is void in particular upon modification of this file.
+ */
+@font-face { font-family: 'Space Grotesk'; font-weight: 400; src: url('fonts/SpaceGrotesk-400-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 600; src: url('fonts/SpaceGrotesk-600-latin.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; src: url('fonts/JetBrainsMono-400-latin.woff2') format('woff2'); }
+:root { --ink-1: #ffffff; --ink-2: #f6f7f9; --line: #dce0e6; --text: #111820; --etch: #66707c; --phos: #1A4F8A; --mark: rgba(26,79,138,.16); --aus: #8b96a2; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --ink-1: #1a2027; --ink-2: #20272f; --line: #2b333c; --text: #eef2f6; --etch: #96a0ab; --phos: #5b93d6; --mark: rgba(91,147,214,.25); --aus: #5f6b77; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 'Space Grotesk', system-ui, sans-serif; color: var(--text); background: var(--ink-1); }
+header { display: flex; gap: 10px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); color: var(--phos); }
+header svg { width: 26px; height: 26px; flex: none; }
+header div { display: flex; flex-direction: column; line-height: 1.2; }
+header strong { color: var(--text); font-size: 15px; }
+header span { color: var(--etch); font-size: 12px; }
+main { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.ablage { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; padding: 22px 12px; border: 2px dashed var(--line); border-radius: 12px; cursor: pointer; color: var(--etch); }
+.ablage strong { color: var(--text); }
+.ablage.ueber, .ablage:focus-visible { border-color: var(--phos); outline: none; background: var(--mark); }
+.leise { color: var(--etch); margin: 0; }
+.klein { font-size: 12px; }
+.kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.vorschau { white-space: pre-wrap; font: 12.5px/1.55 'JetBrains Mono', ui-monospace, monospace; background: var(--ink-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; max-height: 58vh; overflow: auto; overflow-wrap: anywhere; }
+mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; cursor: pointer; border-bottom: 1px solid var(--phos); }
+mark.aus { background: transparent; border-bottom: 1px dashed var(--aus); color: var(--aus); }
+mark .art { font-size: 10px; color: var(--phos); margin-left: 2px; vertical-align: super; }
+.knoepfe { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--ink-1); color: var(--text); cursor: pointer; }
+button.haupt { background: var(--phos); border-color: var(--phos); color: #fff; font-weight: 600; }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, mark:focus-visible { outline: 2px solid var(--phos); outline-offset: 2px; }

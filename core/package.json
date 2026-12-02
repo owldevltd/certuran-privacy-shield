@@ -1,0 +1,18 @@
+{
+  "name": "@certuran/privacy-shield-core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Certuran Privacy Shield — Erkennungskern (Format-Detektoren, Platzhalter, Nutzerlisten). Ohne Browser-APIs.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "parity": "PARITY=1 vitest run test/parity.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.130",
+    "typescript": "^5.4.5",
+    "vitest": "^1.6.0"
+  },
+  "license": "SEE LICENSE IN LICENSE"
+}

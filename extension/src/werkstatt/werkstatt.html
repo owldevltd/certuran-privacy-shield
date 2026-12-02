@@ -1,0 +1,37 @@
+<!doctype html>
+<!--
+ Certuran — proprietary software. Part of the Certuran product.
+ Copyright (c) 2026 OwlDev Limited (Cyprus). All rights reserved.
+ Contact: hello@owldev.limited · Licensed under PolyForm Internal Use 1.0.0 or PolyForm Strict 1.0.0 (see LICENSE).
+ NO WARRANTY; any warranty is void in particular upon modification of this file.
+-->
+<html lang="de">
+<head><meta charset="utf-8"><title>Dokument-Werkstatt · Privacy Shield</title><link rel="stylesheet" href="werkstatt.css"></head>
+<body>
+  <header>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z"/><polyline points="7 12.5 9.5 12.5 11 9 13 16 14.5 12.5 17 12.5"/></svg>
+    <div><strong data-i18n="werkTitel"></strong><span>Privacy Shield by Certuran</span></div>
+  </header>
+  <main>
+    <label id="ablage" class="ablage" tabindex="0">
+      <input id="datei" type="file" accept=".pdf,.docx,.eml,.txt,.md,.csv,.json,.log" hidden>
+      <strong data-i18n="werkAblage"></strong>
+      <span data-i18n="werkFormate"></span>
+    </label>
+    <p id="meldung" class="leise" role="status"></p>
+    <section id="ergebnis" hidden>
+      <div class="kopf">
+        <span id="zaehler"></span>
+        <button id="zusatz" data-i18n="werkZusatz" data-i18n-title="werkZusatzTitel"></button>
+      </div>
+      <p class="leise klein" data-i18n="werkHinweis"></p>
+      <div id="vorschau" class="vorschau"></div>
+      <div class="knoepfe">
+        <button id="einfuegen" class="haupt" data-i18n="werkEinfuegen"></button>
+        <button id="herunterladen" data-i18n="werkHerunterladen"></button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="werkstatt.js"></script>
+</body>
+</html>

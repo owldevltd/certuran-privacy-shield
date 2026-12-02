@@ -1,0 +1,26 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Prüfstand: zerlegte Antworten (Claude/Gemini/Mistral-Muster)</title>
+<style>body{font:15px system-ui;margin:0 auto;max-width:760px;padding:20px} .tok{animation:ein .2s}@keyframes ein{from{opacity:0}to{opacity:1}}</style></head>
+<body><main id="thread"></main>
+<script>
+const thread = document.getElementById('thread');
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+// Claude-Muster: jedes Token ein eigener Span, Wort-für-Wort eingeblendet
+window.__tokens = async (text, id) => {
+  const p = document.createElement('p'); p.id = id; thread.append(p); (window.__orig ??= {})[id] = [];
+  for (const tok of text.match(/.{1,3}/gs)) { const s = document.createElement('span'); s.className = 'tok'; s.textContent = tok; p.append(s); window.__orig[id].push([s.firstChild, tok]); await pause(4); }
+};
+// Schreibmaschine: ein Textknoten, den die Seite Zeichen für Zeichen neu setzt (wie ein Framework-Re-Render)
+window.__schreibmaschine = async (text, id) => {
+  const p = document.createElement('p'); p.id = id; const t = document.createTextNode(''); p.append(t); thread.append(p);
+  for (let i = 1; i <= text.length; i++) { t.data = text.slice(0, i); await pause(2); }
+};
+// Markdown-Muster: „[“ und „]“ als eigene Knoten (Link-Syntax), fett
+window.__markdown = (id) => {
+  const h = document.createElement('h3'); h.id = id;
+  const b = document.createElement('strong');
+  for (const x of ['Antwort an Herrn ', '[', 'NACHNAME_1', ']', ':']) b.append(document.createTextNode(x));
+  h.append(b); thread.append(h);
+};
+// Re-Render: die Seite setzt einen schon ersetzten Knoten auf ihren Originaltext zurück
+window.__neuSetzen = (id) => { for (const [n, tok] of window.__orig[id]) n.data = tok; };
+</script></body></html>

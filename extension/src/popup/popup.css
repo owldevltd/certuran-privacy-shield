@@ -1,0 +1,43 @@
+/*
+ * Certuran — proprietary software. Part of the Certuran product.
+ * Copyright (c) 2026 OwlDev Limited (Cyprus). All rights reserved.
+ * Contact: hello@owldev.limited · Licensed under PolyForm Internal Use 1.0.0 or PolyForm Strict 1.0.0 (see LICENSE).
+ * NO WARRANTY; any warranty is void in particular upon modification of this file.
+ */
+@font-face { font-family: 'Space Grotesk'; font-weight: 400; src: url('fonts/SpaceGrotesk-400-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 600; src: url('fonts/SpaceGrotesk-600-latin.woff2') format('woff2'); }
+:root { --ink-0: #eceef1; --ink-1: #ffffff; --ink-2: #f6f7f9; --line: #dce0e6; --text: #111820; --etch: #66707c; --phos: #1A4F8A; --alarm: #c2402e; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --ink-0: #12161b; --ink-1: #1a2027; --ink-2: #20272f; --line: #2b333c; --text: #eef2f6; --etch: #96a0ab; --phos: #5b93d6; --alarm: #e06050; } }
+* { box-sizing: border-box; }
+body { width: 340px; margin: 0; font: 14px/1.45 'Space Grotesk', system-ui, sans-serif; color: var(--text); background: var(--ink-1); }
+header { display: flex; gap: 10px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--line); color: var(--phos); }
+header svg { width: 26px; height: 26px; }
+header div { display: flex; flex-direction: column; line-height: 1.2; }
+header strong { color: var(--text); font-size: 15px; }
+header span { color: var(--etch); font-size: 12px; }
+main { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.schalter { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.schalter input { accent-color: var(--phos); width: 16px; height: 16px; margin-top: 2px; }
+section { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--ink-2); }
+h2 { font-size: 13px; margin: 0 0 4px; }
+.leise { color: var(--etch); margin: 0; }
+.klein { font-size: 12px; }
+.knoepfe { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--ink-1); color: var(--text); cursor: pointer; }
+button:not(:disabled):hover { border-color: var(--phos); }
+button:disabled { opacity: .5; cursor: default; }
+button.gefahr:not(:disabled) { color: var(--alarm); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--phos); outline-offset: 2px; }
+details { border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+details > summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }
+details > *:not(summary) { margin-top: 8px; }
+.zeile { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.block { display: flex; flex-direction: column; gap: 4px; }
+input[type=password], input[type=number], textarea { font: inherit; font-size: 13px; color: var(--text); background: var(--ink-1); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+input[type=password] { flex: 1; min-width: 0; }
+input[type=number] { width: 4.5em; }
+textarea { width: 100%; resize: vertical; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; }
+button.haupt { background: var(--phos); border-color: var(--phos); color: #fff; font-weight: 600; }
+button.text { border: 0; background: transparent; padding: 4px 0; font-size: 12px; text-align: left; }
+.fehler { color: var(--alarm); margin: 4px 0 0; font-size: 12px; }
+#sperre { border-color: #a06a10; }

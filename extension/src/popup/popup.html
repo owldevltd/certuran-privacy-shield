@@ -1,0 +1,80 @@
+<!doctype html>
+<!--
+ Certuran — proprietary software. Part of the Certuran product.
+ Copyright (c) 2026 OwlDev Limited (Cyprus). All rights reserved.
+ Contact: hello@owldev.limited · Licensed under PolyForm Internal Use 1.0.0 or PolyForm Strict 1.0.0 (see LICENSE).
+ NO WARRANTY; any warranty is void in particular upon modification of this file.
+-->
+<html lang="de">
+<head><meta charset="utf-8"><title>Certuran Privacy Shield</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z"/><polyline points="7 12.5 9.5 12.5 11 9 13 16 14.5 12.5 17 12.5"/></svg>
+    <div><strong>Privacy Shield</strong><span>by Certuran</span></div>
+  </header>
+  <main>
+    <section id="sperre" hidden>
+      <h2 data-i18n="popupGesperrt"></h2>
+      <p class="leise" data-i18n="popupGesperrtText"></p>
+      <div class="zeile"><input id="pinEingabe" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" aria-label="PIN"><button id="entsperren" class="haupt" data-i18n="popupEntsperren"></button></div>
+      <p id="sperreFehler" class="fehler" hidden data-i18n="popupPinFalsch"></p>
+    </section>
+
+    <section id="chat">
+      <h2 data-i18n="popupChat"></h2>
+      <p id="chatInfo" class="leise" data-i18n="popupChatOeffnen"></p>
+      <div class="knoepfe">
+        <button id="markierung" disabled data-i18n="popupMarkierung"></button>
+        <button id="werkstatt" data-i18n="popupWerkstatt"></button>
+        <button id="ersetzen" data-i18n="popupErsetzen" data-i18n-title="popupErsetzenTitel"></button>
+      </div>
+      <div class="knoepfe">
+        <button id="exportieren" disabled data-i18n="popupExport"></button>
+        <button id="importieren" disabled data-i18n="popupImport"></button>
+        <button id="leeren" class="gefahr" disabled data-i18n="popupLoeschen"></button>
+      </div>
+      <input id="importDatei" type="file" accept=".cpsx,application/json" hidden>
+    </section>
+
+    <details open>
+      <summary data-i18n="popupSchutz"></summary>
+      <label class="schalter"><input type="checkbox" id="aktiv"><span data-i18n="popupAktiv"></span></label>
+      <label class="schalter"><input type="checkbox" id="klarnamenAnzeigen"><span data-i18n="popupKlarnamen"></span></label>
+      <label class="schalter"><input type="checkbox" id="dateienNachfragen"><span data-i18n="popupNachfragen"></span></label>
+    </details>
+
+    <details>
+      <summary data-i18n="popupMerkenTitel"></summary>
+      <label class="schalter"><input type="checkbox" id="merken"><span data-i18n="popupMerken"></span></label>
+      <label class="zeile"><span data-i18n="popupLoeschenNach"></span> <input id="aufbewahrungTage" type="number" min="1" max="365" step="1"> <span data-i18n="popupTageOhne"></span></label>
+      <p class="leise klein" data-i18n="popupPinHinweis"></p>
+      <div id="pinOhne">
+        <div class="zeile"><input id="pinNeu" type="password" inputmode="numeric" autocomplete="new-password" data-i18n-placeholder="popupPinNeu" data-i18n-aria="popupPinNeu"><button id="pinSetzen" data-i18n="popupPinSetzen"></button></div>
+      </div>
+      <div id="pinMit" hidden>
+        <p class="leise klein" data-i18n="popupPinGesetzt"></p>
+        <div class="zeile"><input id="pinAlt" type="password" inputmode="numeric" autocomplete="off" data-i18n-placeholder="popupPinAktuell" data-i18n-aria="popupPinAktuell"><button id="pinEntfernen" data-i18n="popupPinEntfernen"></button></div>
+        <button id="pinVergessen" class="gefahr text" data-i18n="popupPinVergessen"></button>
+      </div>
+    </details>
+
+    <details>
+      <summary data-i18n="popupListen"></summary>
+      <label class="block"><span><span data-i18n="popupImmer"></span> <span class="leise klein" data-i18n="popupImmerHinweis"></span></span><textarea id="immer" rows="4"></textarea></label>
+      <button id="immerDatei" class="text" data-i18n="popupListeLaden"></button><input id="immerDateiEingabe" type="file" accept=".txt,.csv,text/plain,text/csv" hidden>
+      <label class="block"><span><span data-i18n="popupNie"></span> <span class="leise klein" data-i18n="popupNieHinweis"></span></span><textarea id="nie" rows="3"></textarea></label>
+      <p class="leise klein" data-i18n="popupListenTipp"></p>
+    </details>
+
+    <details>
+      <summary data-i18n="popupProtokollTitel"></summary>
+      <label class="schalter"><input type="checkbox" id="protokoll"><span data-i18n="popupProtokoll"></span></label>
+      <p id="protokollAnzahl" class="leise klein"></p>
+      <div class="knoepfe"><button id="protokollExport" data-i18n="popupProtokollExport"></button><button id="protokollLeeren" class="gefahr" data-i18n="popupProtokollLeeren"></button></div>
+    </details>
+
+    <p class="leise klein" data-i18n="popupFuss"></p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

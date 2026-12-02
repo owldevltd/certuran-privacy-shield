@@ -1,0 +1,35 @@
+{
+  "name": "@certuran/privacy-shield-extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Certuran Privacy Shield — Chrome-Erweiterung für ChatGPT",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:e2e": "node build.mjs --e2e",
+    "typecheck": "tsc --noEmit",
+    "e2e": "node build.mjs --e2e && node e2e/run.mjs && node e2e/run-m34.mjs && node e2e/run-rueckweg.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.268",
+    "esbuild": "^0.21.5",
+    "jszip": "^3.10.1",
+    "playwright-core": "^1.44.1",
+    "prosemirror-commands": "^1.7.2",
+    "prosemirror-history": "^1.5.2",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.25.13",
+    "prosemirror-schema-basic": "^1.2.5",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.44.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.4.5"
+  },
+  "dependencies": {
+    "mammoth": "^1.8.0",
+    "pdfjs-dist": "^4.4.168",
+    "postal-mime": "^2.2.7"
+  },
+  "license": "SEE LICENSE IN LICENSE"
+}

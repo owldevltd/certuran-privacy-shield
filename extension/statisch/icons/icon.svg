@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Certuran — proprietary software. Part of the Certuran product.
+ Copyright (c) 2026 OwlDev Limited (Cyprus). All rights reserved.
+ Contact: hello@owldev.limited · Licensed under PolyForm Internal Use 1.0.0 or PolyForm Strict 1.0.0 (see LICENSE).
+ NO WARRANTY; any warranty is void in particular upon modification of this file.
+
+ Privacy-Shield-Icon: Schild + Puls-Linie des Certuran-Logos, Akzentfarbe #1A4F8A.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="28" fill="#1A4F8A"/>
+  <path d="M64 18 30 31v26c0 23 14.5 39.5 34 46 19.5-6.5 34-23 34-46V31z" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"/>
+  <polyline points="40 64 51 64 57 49 67 81 73 64 88 64" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
