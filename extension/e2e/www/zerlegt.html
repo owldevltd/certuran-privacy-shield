@@ -23,4 +23,20 @@ window.__markdown = (id) => {
 };
 // Re-Render: die Seite setzt einen schon ersetzten Knoten auf ihren Originaltext zurück
 window.__neuSetzen = (id) => { for (const [n, tok] of window.__orig[id]) n.data = tok; };
+// ChatGPT-Muster 12/2026: E-Mail-Karte = Schreibblock mit Editor in der Antwort; Kopieren per execCommand, Ereignis gestoppt
+window.__karte = (text) => {
+  const s = document.createElement('div'); s.dataset.testid = 'chatgpt-writing-block';
+  s.innerHTML = '<div><button aria-label="Kopieren" class="k-kopieren">Kopieren</button><button aria-label="E-Mail in App öffnen" class="k-app">App</button></div>'
+    + '<div style="position:relative"><div data-markdown-copy-content="true"><div class="writing-block-editor"><div class="ProseMirror" contenteditable="true" role="textbox"></div></div></div></div>';
+  const ed = s.querySelector('.ProseMirror');
+  for (const z of text.split('\n')) { const p = document.createElement('p'); p.textContent = z; ed.append(p); }
+  // wie ProseMirror: jede Änderung im Editor fiele auf (die Erweiterung darf dort nie schreiben)
+  window.__editorAenderungen = 0;
+  new MutationObserver((m) => { window.__editorAenderungen += m.length; }).observe(ed, { subtree: true, childList: true, characterData: true });
+  s.querySelector('.k-kopieren').onclick = () => {
+    document.addEventListener('copy', (e) => { e.clipboardData.setData('text/plain', ed.innerText); e.preventDefault(); e.stopImmediatePropagation(); }, { capture: true, once: true });
+    document.execCommand('copy');
+  };
+  thread.append(s);
+};
 </script></body></html>

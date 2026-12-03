@@ -5,7 +5,8 @@
  * NO WARRANTY; any warranty is void in particular upon modification of this file.
  *
  * Prüfstand Rückweg: Platzhalter, die die Seite auf mehrere Knoten verteilt (Token-Spans, Schreibmaschine,
- * Markdown-Klammern, Re-Render), und „Platzhalter ersetzen“ auf einer fremden Seite (E-Mail-Entwurf).
+ * Markdown-Klammern, Re-Render), ChatGPTs E-Mail-Karte (Editor in der Antwort, Lesefenster), Kopieren per execCommand
+ * und „Platzhalter ersetzen“ auf einer fremden Seite (E-Mail-Entwurf).
  * Aufruf: node build.mjs --e2e && node e2e/run-rueckweg.mjs
  */
 import { chromium } from 'playwright-core';
@@ -24,11 +25,13 @@ const server = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(fs.readFileSync(f));
 }).listen(8765);
 
+const hinweis = (p) => p.evaluate(() => document.querySelector('cps-privacy-shield')?.shadowRoot?.querySelector('.hinweis:not([hidden])')?.textContent ?? '');
 const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'cps-rw-')), {
   executablePath: process.env.CHROMIUM || '/usr/bin/chromium', headless: false, locale: 'de-DE', env: { ...process.env, LANGUAGE: 'de', LANG: 'de_DE.UTF-8' },
   args: ['--headless=new', '--no-sandbox', '--lang=de-DE', `--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
 });
 const sw = ctx.serviceWorkers()[0] ?? await ctx.waitForEvent('serviceworker');
+await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://localhost:8765' });
 const ergebnisse = [];
 const pruefe = (name, ok, info = '') => { ergebnisse.push({ name, ok }); console.log(`${ok ? '✔' : '✘'} ${name}${info ? '  — ' + String(info).replace(/\n/g, '⏎').slice(0, 160) : ''}`); };
 const ext = await ctx.newPage(); await ext.goto(`chrome-extension://${new URL(sw.url()).host}/popup.html`);
@@ -72,6 +75,31 @@ try {
   const nChat = await sende({ typ: 'platzhalterErsetzen', tabId: tabZ });
   pruefe('„Platzhalter ersetzen“ auf der Chat-Seite antwortet (alles schon ersetzt → 0)', nChat === 0, nChat);
 
+  // ---------------------------------------------------------------- E-Mail-Karte (ChatGPT 12/2026): Editor in der Antwort
+  const KED = '[data-testid=chatgpt-writing-block] [contenteditable]';
+  const karte = () => p.evaluate((sel) => ({ editor: document.querySelector(sel).innerText, fenster: document.querySelector('cps-lesefenster')?.innerText ?? null, aenderungen: window.__editorAenderungen }), KED);
+  await p.evaluate(() => window.__karte('Guten Tag [VORNAME_1] [NACHNAME_1],\nvielen Dank für Ihre Nachricht.'));
+  await p.waitForTimeout(150);
+  let k = await karte();
+  pruefe('E-Mail-Karte: Editor unberührt (Platzhalter, keine Änderung durch die Erweiterung)', k.editor.startsWith('Guten Tag [VORNAME_1] [NACHNAME_1],') && k.aenderungen === 0, JSON.stringify(k));
+  pruefe('E-Mail-Karte: Lesefenster zeigt Klarnamen', (k.fenster ?? '').startsWith('Guten Tag Markus Weber,'), k.fenster);
+  await p.click(`${KED} p`); await p.waitForTimeout(150);
+  pruefe('E-Mail-Karte: beim Bearbeiten kein Lesefenster', (await karte()).fenster === null);
+  await p.evaluate(() => document.activeElement?.blur()); await p.waitForTimeout(150);
+  pruefe('E-Mail-Karte: nach dem Bearbeiten wieder Klarnamen', ((await karte()).fenster ?? '').startsWith('Guten Tag Markus Weber,'));
+  await p.evaluate((sel) => { const x = document.createElement('p'); x.textContent = 'Rückruf an [TEL_1].'; document.querySelector(sel).append(x); }, KED);
+  await p.waitForTimeout(150);
+  k = await karte();
+  pruefe('E-Mail-Karte: nachgeschobener Text erscheint mit Klarnamen', (k.fenster ?? '').includes('Rückruf an 0171 2345678.') && k.editor.includes('Rückruf an [TEL_1].'), k.fenster);
+  await p.evaluate(() => navigator.clipboard.writeText('leer'));
+  await p.click('.k-kopieren'); await p.waitForTimeout(400);
+  const ablage = await p.evaluate(() => navigator.clipboard.readText());
+  pruefe('Kopieren per execCommand (ChatGPT 12/2026): Klarnamen in der Zwischenablage', ablage.includes('Guten Tag Markus Weber,') && !ablage.includes('[VORNAME'), ablage);
+  await p.click('.k-app'); await p.waitForTimeout(150);
+  pruefe('E-Mail-Karte: Hinweis beim Öffnen in einer App', /Platzhalter|placeholders/.test(await hinweis(p)), await hinweis(p));
+  k = await karte();
+  pruefe('E-Mail-Karte: Editor am Ende weiter nur mit Platzhaltern', k.editor.includes('[VORNAME_1] [NACHNAME_1]') && !/Markus|Weber|2345678/.test(k.editor), k.editor);
+
   // ---------------------------------------------------------------- Fremde Seite (Gmail-Muster)
   const f = await ctx.newPage();
   await f.goto('http://127.0.0.1:8765/fremd.html');
@@ -91,6 +119,7 @@ try {
   const n3 = await sende({ typ: 'platzhalterErsetzen', tabId: tabF });
   pruefe('fremde Seite ohne Zuordnungen: nichts ersetzt', n3 === 0 && (await f.inputValue('#betreff')).includes('[NACHNAME_1]'), n3);
   pruefe('Chat nach „Zuordnungen löschen“: Platzhalter wieder sichtbar', (await p.textContent('#a3')) === 'Antwort an Herrn [NACHNAME_1]:', await p.textContent('#a3'));
+  pruefe('E-Mail-Karte nach „Zuordnungen löschen“: kein Lesefenster', await p.evaluate(() => !document.querySelector('cps-lesefenster')));
 } finally {
   const ok = ergebnisse.filter((e) => e.ok).length;
   console.log(`\n${ok}/${ergebnisse.length} bestanden`);

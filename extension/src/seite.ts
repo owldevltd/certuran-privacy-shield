@@ -7,6 +7,7 @@
  * Seitenkontext (MAIN world) — bewusst winzig und OHNE Zugriff auf Zuordnungen:
  * meldet, was ChatGPTs Kopieren-Button in die Zwischenablage schreibt (nur Platzhalter-Text),
  * damit das Content-Script danach die Klarwert-Fassung schreiben kann.
+ * Zwei Wege: navigator.clipboard (bis 11/2026) und execCommand('copy') mit eigenem copy-Ereignis (ChatGPT 12/2026).
  */
 (() => {
   const cb = navigator.clipboard;
@@ -26,4 +27,17 @@
       }
     };
   }
+  // execCommand('copy'): die Seite setzt den Text in ihrem copy-Ereignis und stoppt es danach; ein später Hörer sieht nichts.
+  // Darum ganz vorn (Fenster, Capture, document_start) mithören, was gesetzt wird, und nach dem Ereignis melden.
+  addEventListener('copy', (e) => {
+    const dt = e.clipboardData;
+    if (!dt) return;
+    const gesetzt: Record<string, string> = {};
+    const setData = dt.setData.bind(dt);
+    dt.setData = (typ: string, wert: string) => { gesetzt[typ.toLowerCase()] = String(wert); setData(typ, wert); };
+    setTimeout(() => {
+      const text = gesetzt['text/plain'] ?? gesetzt['text'] ?? '', html = gesetzt['text/html'];
+      if (text || html) melde(text, html);
+    });
+  }, true);
 })();

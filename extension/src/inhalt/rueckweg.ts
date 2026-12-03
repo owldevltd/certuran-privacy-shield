@@ -8,10 +8,12 @@
  * Ersetzt wird blockweise IN PLACE (dom-ersetzen.ts) — auch wenn die Seite einen Platzhalter auf mehrere Knoten verteilt.
  * Hervorhebung über die CSS Custom Highlight API (verändert den DOM nicht).
  * Hinweis: Die Klarwerte stehen damit im DOM der Seite. Sie werden nicht gesendet, Seitenskripte könnten sie lesen.
+ * Editoren in Antworten (ChatGPTs E-Mail-Karte) bleiben unberührt, dort zeigt schreibblock.ts ein Lesefenster.
  */
 import { anzahlText, t } from '../gemeinsam/i18n.js';
 import { rehydriere, unaufloesbar } from '@certuran/privacy-shield-core';
 import { blockVon, ersetzeImBlock, kandidat } from './dom-ersetzen.js';
+import { editorenIn, editorVon, imLesefenster, Schreibbloecke } from './schreibblock.js';
 import type { Einstellungen } from '../gemeinsam/einstellungen.js';
 import type { TresorVerwaltung } from './tresor.js';
 import type { Oberflaeche } from './ui.js';
@@ -22,8 +24,12 @@ export class Rueckweg {
   private readonly bereiche = new Map<Text, Range[]>();
   private hervorhebung: Highlight | null = null;
   private bannerGeplant = 0;
+  private readonly karten: Schreibbloecke;
 
-  constructor(private readonly tv: TresorVerwaltung, private readonly ui: Oberflaeche, private readonly einst: () => Einstellungen) {}
+  constructor(private readonly tv: TresorVerwaltung, private readonly ui: Oberflaeche, private readonly einst: () => Einstellungen) {
+    this.karten = new Schreibbloecke(() => this.tv.tresor, () => this.einst().klarnamenAnzeigen, () => this.hervorhebung,
+      () => this.ui.hinweis(t('karteHinweis'), [], 12000));
+  }
 
   start(): void {
     const st = document.createElement('style');
@@ -36,10 +42,15 @@ export class Rueckweg {
         const bloecke = new Set<Element>();
         const merke = (n: Node) => { const b = blockVon(n); if (b) bloecke.add(b); };
         for (const m of muts) {
+          if (imLesefenster(m.target)) continue;
+          // Änderung in einem Antwort-Editor: dessen Lesefenster nachziehen
+          const ed = editorVon(m.target);
+          if (ed) this.karten.planen(ed);
           if (m.type === 'characterData') { if (kandidat(m.target as Text)) merke(m.target); }
           else for (const n of m.addedNodes) {
             if (n.nodeType === Node.TEXT_NODE) { if (kandidat(n as Text)) merke(n); }
             else if (n.nodeType === Node.ELEMENT_NODE && n !== this.ui.host && (n as Element).textContent?.trim()) {
+              for (const e of editorenIn(n as Element)) this.karten.planen(e);
               // eingefügter Teilbaum: sein Block und alle Blöcke darin
               merke(n);
               (n as Element).querySelectorAll('p, li, h1, h2, h3, h4, h5, h6, td, th, pre, blockquote, dd, dt, figcaption').forEach((x) => bloecke.add(x));
@@ -54,6 +65,7 @@ export class Rueckweg {
     // ChatGPTs Kopieren-Button schreibt über navigator.clipboard im Seitenkontext; unser Seiten-Haken meldet den Text.
     // detail ist ein JSON-String: Objekte aus dem Seitenkontext sind in der isolierten Welt nicht lesbar.
     addEventListener('cps:kopiert', (e) => { try { void this.nachKopieren(JSON.parse(String((e as CustomEvent).detail))); } catch { /* fremdes Ereignis */ } });
+    this.karten.start();
     this.alles();
   }
 
@@ -67,13 +79,15 @@ export class Rueckweg {
       while (w.nextNode()) { if (!kandidat(w.currentNode as Text) || this.ausgeschlossen(w.currentNode)) continue; const b = blockVon(w.currentNode); if (b) bloecke.add(b); }
       for (const b of bloecke) n += this.block(b);
     }
+    // ohne Klarnamen-Anzeige und ohne Knopfdruck räumt das die Lesefenster weg
+    n += this.karten.alle(erzwingen);
     this.bannerPlanen();
     return n;
   }
 
   private ausgeschlossen = (n: Node): boolean => {
     const p = n.parentElement;
-    return !p || p.closest('[contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"], textarea, input, script, style, noscript') !== null || this.ui.host.contains(p);
+    return !p || p.closest('[contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"], textarea, input, script, style, noscript') !== null || this.ui.host.contains(p) || imLesefenster(p);
   };
 
   private block(b: Element): number {
